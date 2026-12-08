@@ -1,0 +1,51 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m unittest discover -s tests -v
+      - run: node --check web/app.js
+      - name: Verify the local search service
+        shell: bash
+        run: |
+          python app.py serve --port 8202 > "$RUNNER_TEMP/officesearch.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { setTimeout } from 'node:timers/promises';
+          const base = 'http://127.0.0.1:8202';
+          let corpus;
+          for (let attempt = 0; attempt < 24; attempt++) {
+            try {
+              const response = await fetch(base + '/api/corpus');
+              if (response.ok) {
+                corpus = await response.json();
+                break;
+              }
+            } catch {}
+            await setTimeout(250);
+          }
+          assert.ok(corpus?.documents > 0);
+          const params = new URLSearchParams({ q: corpus.examples[0].query, limit: '1' });
+          const response = await fetch(base + '/api/search?' + params);
+          assert.ok(response.ok);
+          const results = await response.json();
+          assert.equal(results.results.length, 1);
+          const hit = results.results[0];
+          const document = await fetch(base + '/api/doc?' + new URLSearchParams({ id: hit.id }));
+          assert.ok(document.ok);
+          assert.equal((await document.json()).title, hit.title);
+          assert.match(await (await fetch(base)).text(), /OfficeSearch/);
+          JS

@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI",system-ui,sans-serif;
+  color: #172833;
+  background: #eef3f5;
+  --muted: #4e6979;
+  --line: #d4dfe4;
+  --surface: #fff;
+  --accent: #155479;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { background: #16364a; color: #f7fbfe; }
+header div, main { width: calc(100% - 64px); max-width: 1120px; margin-inline: auto; }
+header div { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header a { color: inherit; font-size: 1.17rem; font-weight: 750; text-decoration: none; letter-spacing: -.023em; }
+header span { color: #d4e4ee; font-size: .85rem; }
+.skip { position: absolute; top: 10px; left: 10px; transform: translateY(-160%); padding: 9px; background: white; z-index: 2; }
+.skip:focus { transform: none; }
+main { padding-block: 32px 48px; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(2.2rem,4.8vw,3.35rem); letter-spacing: -.057em; line-height: 1.08; }
+h2 { font-size: 1.07rem; }
+.search p { color: var(--muted); margin-top: 8px; line-height: 1.54; }
+form { max-width: 794px; margin-block: 20px 10px; }
+form label { display: block; font-size: .84rem; font-weight: 700; margin-bottom: 5px; }
+form div { display: flex; gap: 7px; }
+input, button { font: inherit; }
+input { flex: 1; width: 100%; min-width: 0; border: 1px solid #aebfc8; background: white; color: inherit; border-radius: 5px; padding: 10px 12px; }
+button { cursor: pointer; }
+button[type="submit"] { border: 1px solid var(--accent); background: var(--accent); color: white; font-size: .87rem; font-weight: 700; padding: 8px 15px; border-radius: 5px; }
+button[type="submit"]:hover { background: #103c55; }
+button:disabled { cursor: wait; opacity: .58; }
+:focus-visible { outline: 3px solid #946127; outline-offset: 3px; }
+#examples { display: flex; list-style: none; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+#examples button { border: 1px solid #c8d7e1; color: #234957; background: #f9fcfd; border-radius: 4px; padding: 5px 7px; font-size: .8rem; }
+#examples button:hover { background: #e0edf3; }
+#status { min-height: 1.4em; margin-block: 14px 8px; font-size: .85rem; color: var(--muted); }
+#status[data-error="true"] { color: #a02f24; }
+.workbench { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 12px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
+.panel > h2, .document > div { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+#results { list-style: none; margin: 0; padding: 0; }
+#results li + li { border-top: 1px solid var(--line); }
+.result { width: 100%; display: block; padding: 12px 15px; text-align: start; border: 0; color: inherit; background: var(--surface); border-radius: 5px; }
+.result:hover, .result[aria-pressed="true"] { background: #e9f2f7; }
+.result[aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent); }
+.result strong { display: block; font-size: .94rem; color: #183f58; }
+.result small, #doc-path { display: block; color: var(--muted); font-size: .78rem; margin-top: 4px; overflow-wrap: anywhere; }
+.result span { display: block; margin-top: 6px; line-height: 1.5; font-size: .86rem; overflow-wrap: anywhere; }
+mark { background: #fce7a9; color: #402c14; border-radius: 2px; }
+.empty { padding: 14px 15px; color: var(--muted); font-size: .86rem; }
+.document pre { max-height: 480px; margin: 0; padding: 12px 15px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #263b45; font: .85rem/1.56 "Segoe UI",system-ui,sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color 130ms ease; }
+  #results li { animation: enter 190ms ease-out; }
+  @keyframes enter { from { opacity: .62; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+}
+@media(max-width: 700px) {
+  header div, main { width: calc(100% - 30px); }
+  main { padding-top: 24px; }
+  .workbench { grid-template-columns: minmax(0,1fr); }
+}

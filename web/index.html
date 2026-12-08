@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OfficeSearch · Knowledge base</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to search</a>
+  <header><div><a href="/" aria-label="OfficeSearch home">OfficeSearch</a><span>Knowledge base</span></div></header>
+  <main id="main">
+    <section class="search" aria-labelledby="title">
+      <h1 id="title">Find a reference</h1>
+      <p>Search runbooks and internal notes. Use double quotes to find an exact phrase.</p>
+      <form id="search" role="search">
+        <label for="query">Search documents</label>
+        <div><input id="query" type="search" maxlength="180" placeholder="Try a task or policy" required><button type="submit">Search</button></div>
+      </form>
+      <ul id="examples" aria-label="Example searches" hidden></ul>
+    </section>
+    <p id="status" role="status" aria-live="polite">Search the document index to get started.</p>
+    <div class="workbench">
+      <section class="panel" aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <ol id="results" aria-busy="false"></ol>
+      </section>
+      <aside class="panel document" id="document" aria-labelledby="doc-title" hidden>
+        <div><h2 id="doc-title">Document</h2><p id="doc-path"></p></div>
+        <pre id="document-body" tabindex="0"></pre>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
