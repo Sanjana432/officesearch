@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 from sample import ARTICLES, EXAMPLES
-from searchcore import connect, document_count, get_document, index_directory, replace_documents, search, text_document
+from searchcore import connect, document_count, get_document, index_directory, replace_documents, search, text_document, verify_index
 
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {
@@ -123,6 +123,8 @@ def main():
     lookup.add_argument("--db", required=True, type=Path)
     lookup.add_argument("--limit", type=int, default=12)
     lookup.add_argument("query")
+    audit = commands.add_parser("verify", help="Check a persisted index against its underlying documents.")
+    audit.add_argument("--db", required=True, type=Path)
     demo = commands.add_parser("demo", help="Search fictional help articles.")
     demo.add_argument("query", nargs="?", default=EXAMPLES[0]["query"])
     web = commands.add_parser("serve", help="Start the local read-only workbench.")
@@ -139,6 +141,9 @@ def main():
         elif args.command == "search":
             with closing(connect(args.db, read_only=True)) as connection:
                 report = search(connection, args.query, args.limit)
+        elif args.command == "verify":
+            with closing(connect(args.db, must_exist=True)) as connection:
+                report = verify_index(connection)
         else:
             with closing(connect(":memory:")) as connection:
                 install_example(connection)

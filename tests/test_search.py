@@ -1,11 +1,12 @@
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from searchcore import connect, document_count, get_document, index_directory, search
+from searchcore import connect, document_count, get_document, index_directory, search, verify_index
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,6 +98,7 @@ class SearchTests(unittest.TestCase):
 
         insertion = run("index", "--db", str(self.database), "--source", str(self.source))
         self.assertEqual(insertion["documents"], 1)
+        self.assertEqual(run("verify", "--db", str(self.database)), {"documents": 1, "consistent": True})
         result = run("search", "--db", str(self.database), '"Friday morning"')
         self.assertEqual(result["count"], 1)
         self.assertEqual(result["results"][0]["title"], "Finance minutes")
@@ -118,6 +120,25 @@ class SearchTests(unittest.TestCase):
             self.ingest()
         self.assertEqual([hit["title"] for hit in self.query("recovery")], ["Recovery guide"])
         self.assertEqual(document_count(self.connection), 1)
+
+    def test_verify_detects_document_and_posting_mismatch(self):
+        self.write("guide.md", "# Recovery guide\n\nKeep a recovery code.")
+        self.ingest()
+        self.assertEqual(verify_index(self.connection), {"documents": 1, "consistent": True})
+        # Model a faulty import that updates content with its indexing trigger absent.
+        with self.connection:
+            self.connection.execute("DROP TRIGGER document_update")
+            self.connection.execute("UPDATE documents SET body='Replaced content without indexing'")
+        before = self.database.read_bytes()
+        with self.assertRaises(sqlite3.DatabaseError):
+            verify_index(self.connection)
+        self.assertEqual(self.database.read_bytes(), before)
+
+    def test_open_existing_index_does_not_create_a_database(self):
+        absent = self.database.with_name("absent.sqlite")
+        with self.assertRaises(sqlite3.OperationalError):
+            connect(absent, must_exist=True)
+        self.assertFalse(absent.exists())
 
 
 if __name__ == "__main__":

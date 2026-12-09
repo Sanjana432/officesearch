@@ -59,18 +59,20 @@ class Document:
     fingerprint: str
 
 
-def connect(path: str | Path, read_only: bool = False) -> sqlite3.Connection:
-    if read_only and path == ":memory:":
-        raise ValueError("A read-only index needs a database file.")
-    location = Path(path).resolve().as_uri() + "?mode=ro" if read_only else str(path)
-    connection = sqlite3.connect(location, uri=read_only, timeout=3)
+def connect(path: str | Path, read_only: bool = False, *, must_exist: bool = False) -> sqlite3.Connection:
+    existing = read_only or must_exist
+    if existing and path == ":memory:":
+        raise ValueError("Opening an existing index needs a database file.")
+    mode = "ro" if read_only else "rw"
+    location = Path(path).resolve().as_uri() + f"?mode={mode}" if existing else str(path)
+    connection = sqlite3.connect(location, uri=existing, timeout=3)
     connection.row_factory = sqlite3.Row
     try:
         stored_id = connection.execute("PRAGMA application_id").fetchone()[0]
         if stored_id == APP_ID:
             if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
                 raise ValueError("This index was created with a different schema version.")
-        elif read_only or stored_id != 0 or connection.execute(
+        elif existing or stored_id != 0 or connection.execute(
             "SELECT 1 FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' LIMIT 1"
         ).fetchone():
             raise ValueError("The database is not an OfficeSearch index.")
@@ -182,6 +184,19 @@ def index_directory(connection: sqlite3.Connection, source: str | Path) -> dict[
 
 def document_count(connection: sqlite3.Connection) -> int:
     return connection.execute("SELECT count(*) FROM documents").fetchone()[0]
+
+
+def verify_index(connection: sqlite3.Connection) -> dict[str, int | bool]:
+    """Cross-check FTS posting lists with their authoritative content."""
+    connection.execute("BEGIN IMMEDIATE")
+    try:
+        result = connection.execute("PRAGMA quick_check(1)").fetchone()[0]
+        if result != "ok":
+            raise ValueError("SQLite page integrity check failed.")
+        connection.execute("INSERT INTO document_fts(document_fts, rank) VALUES ('integrity-check', 1)")
+        return {"documents": document_count(connection), "consistent": True}
+    finally:
+        connection.rollback()
 
 
 def get_document(connection: sqlite3.Connection, id: str) -> dict[str, str] | None:

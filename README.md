@@ -25,6 +25,7 @@ To request access to the remote network, use the support portal.
 ~~~sh
 python app.py index --db knowledge.sqlite --source knowledge
 python app.py search --db knowledge.sqlite "remote network"
+python app.py verify --db knowledge.sqlite
 python app.py serve --db knowledge.sqlite
 ~~~
 
@@ -52,3 +53,5 @@ node --check web/app.js
 Tests exercise real SQLite phrase matching, title weighting, incremental updates, removals, and the CLI. GitHub CI also checks the demo over loopback HTTP.
 
 [Engineering walkthrough](ENGINEERING.md) covers a reproducible comparison, the expected evidence, and the model boundary.
+
+The verify command checks SQLite structure and FTS5 postings against their external document table. It reports the indexed document count on success and leaves a failed index available for investigation. It opens the existing database under a transaction and rolls the check back. [SQLite FTS5 integrity-check](https://www.sqlite.org/fts5.html#the_integrity_check_command)
