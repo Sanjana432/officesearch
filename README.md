@@ -50,3 +50,5 @@ node --check web/app.js
 ~~~
 
 Tests exercise real SQLite phrase matching, title weighting, incremental updates, removals, and the CLI. GitHub CI also checks the demo over loopback HTTP.
+
+[Engineering walkthrough](ENGINEERING.md) covers a reproducible comparison, the expected evidence, and the model boundary.
